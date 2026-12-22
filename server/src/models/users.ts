@@ -140,11 +140,22 @@ export function findUsers(
   );
   const hobbiesCounts = topHobbiesStmt.all(...topHobbiesParams) as FilterCounts[];
 
-  const topNationalitiesParams = [...params];
+  const searchParamCount = search ? 2 : 0;
+  const topNationalitiesParams = [
+    ...params.slice(0, searchParamCount),
+    ...params.slice(searchParamCount + nationalities.length),
+  ];
+  const nationalityCondition = nationalities.length > 0
+    ? `u.nationality IN (${nationalities.map(() => '?').join(',')})`
+    : '';
+  const nationalityFacetConditions = whereConditions.filter(c => c !== nationalityCondition);
+  const nationalityFacetWhere = nationalityFacetConditions.length > 0
+    ? ` WHERE ${nationalityFacetConditions.join(' AND ')}`
+    : '';
   const topNationalitiesStmt = db.prepare(
     `SELECT DISTINCT u.nationality as value, COUNT(*) as count
      FROM users u
-     ${whereClause}
+     ${nationalityFacetWhere}
      GROUP BY u.nationality
      ORDER BY count DESC
      LIMIT 20`
