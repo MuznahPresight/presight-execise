@@ -4,7 +4,7 @@ export const schema = `
     avatar      TEXT    NOT NULL,
     first_name  TEXT    NOT NULL COLLATE NOCASE,
     last_name   TEXT    NOT NULL COLLATE NOCASE,
-    age         INTEGER NOT NULL CHECK (age BETWEEN 0 AND 120),
+    date_of_birth TEXT  NOT NULL CHECK (date_of_birth GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND date(date_of_birth) = date_of_birth),
     nationality TEXT    NOT NULL COLLATE NOCASE
   );
 
@@ -28,7 +28,7 @@ export const schema = `
 
   -- Indexes for search, filters and filter counts
   CREATE INDEX IF NOT EXISTS idx_users_nationality ON users(nationality);
-  CREATE INDEX IF NOT EXISTS idx_users_age         ON users(age);
+  CREATE INDEX IF NOT EXISTS idx_users_dob         ON users(date_of_birth);
   CREATE INDEX IF NOT EXISTS idx_users_first_name  ON users(first_name);
   CREATE INDEX IF NOT EXISTS idx_users_last_name   ON users(last_name);
   CREATE INDEX IF NOT EXISTS idx_user_hobbies_hobby ON user_hobbies(hobby_id);
