@@ -20,9 +20,9 @@ const hobbyNames = [
 try {
   const insertUser = db.prepare(`
     INSERT INTO users (
-      avatar, first_name, last_name, age, nationality
+      avatar, first_name,       last_name, date_of_birth, nationality
     ) VALUES (
-      @avatar, @first_name, @last_name, @age, @nationality
+            @avatar, @first_name, @last_name, @date_of_birth, @nationality
     )
   `);
   const insertHobby = db.prepare(`
@@ -45,7 +45,10 @@ try {
         avatar: faker.image.avatar(),
         first_name: faker.person.firstName(),
         last_name: faker.person.lastName(),
-        age: faker.number.int({ min: 18, max: 80 }),
+        date_of_birth: faker.date
+          .birthdate({ min: 18, max: 80, mode: 'age' })
+          .toISOString()
+          .slice(0, 10),
         nationality: faker.helpers.arrayElement(nationalities),
       });
 

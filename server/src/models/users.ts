@@ -53,7 +53,7 @@ export function findUsers(
     const searchPattern = `%${search}%`;
     params.push(searchPattern, searchPattern);
   }
-
+  
   if (nationalities.length > 0) {
     const placeholders = nationalities.map(() => '?').join(',');
     whereConditions.push(`u.nationality IN (${placeholders})`);
@@ -87,11 +87,17 @@ export function findUsers(
   const safeSortField = validSortFields.includes(sortField) ? sortField : 'first_name';
   const safeDirection = sortDirection === 'desc' ? 'DESC' : 'ASC';
 
+  const orderBy = safeSortField === 'age'
+    ? `u.date_of_birth ${safeDirection === 'ASC' ? 'DESC' : 'ASC'}`
+    : `u.${safeSortField} ${safeDirection}`;
+
   const usersStmt = db.prepare(
-    `SELECT u.id, u.avatar, u.first_name, u.last_name, u.age, u.nationality
+    `SELECT u.id, u.avatar, u.first_name, u.last_name, u.nationality,
+            CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', u.date_of_birth) AS INTEGER)
+              - (strftime('%m-%d', 'now') < strftime('%m-%d', u.date_of_birth)) AS age
      FROM users u
      ${whereClause}
-     ORDER BY u.${safeSortField} ${safeDirection}, u.id ASC
+     ORDER BY ${orderBy}, u.id ASC
      LIMIT ? OFFSET ?`
   );
 
